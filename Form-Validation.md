@@ -1,5 +1,5 @@
 # Rules
-ElementUI 自带了表单验证规则的功能。
+ElementUI 自带了表单验证规则的功能。更多例子可以参考：https://www.jianshu.com/p/6a29e9e51b61
 ```js
 
 rules: {
