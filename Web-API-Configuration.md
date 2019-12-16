@@ -20,10 +20,14 @@ if (process.env.NODE_ENV == 'development') {
 import fetch from '@/config/fetch'
 
 // GET EXAMPLE
-export const getAdminInfo = () => fetch('/admin/info');
+export const getCode = data => fetch('/customer/check-code', data, 'GET')
 
 // POST EXAMPLE
-export const login = data => fetch('/admin/login', data, 'POST');
+export const login = data => fetch('/customer/login', data, 'POST')
+
+// POST EXAMPLE WITH TOKEN
+export const saveUserInfo = (data, token) =>
+  fetch('/customer/save-user-info', data, 'POST', token)
 ```
 
 # 使用 Web API
