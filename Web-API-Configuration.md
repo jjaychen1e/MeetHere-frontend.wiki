@@ -24,10 +24,6 @@ export const getCode = data => fetch('/customer/check-code', data, 'GET')
 
 // POST EXAMPLE
 export const login = data => fetch('/customer/login', data, 'POST')
-
-// POST EXAMPLE WITH TOKEN
-export const saveUserInfo = (data, token) =>
-  fetch('/customer/save-user-info', data, 'POST', token)
 ```
 
 # 使用 Web API
@@ -48,80 +44,59 @@ fetch 为我们封装了所有 GET、POST 请求应该完成的事情。`if (win
 
 至于 Header 中的各种参数，不是特别清楚，明确的是，现在如果不注释掉 credentials 的配置，就会出现跨域错误。这个参数似乎指定了是否使用 Cookie 与 Session。
 ```js
-export default async(url = '', data = {}, type = 'GET', method = 'fetch') => {
-	type = type.toUpperCase();
-	url = baseUrl + url;
+import { baseUrl } from './env'
+import store from '../store/index'
 
-	if (type == 'GET') {
-		let dataStr = ''; //数据拼接字符串
-		Object.keys(data).forEach(key => {
-			dataStr += key + '=' + data[key] + '&';
-		})
+export default async (
+  url = '',
+  data = {},
+  type = 'GET',
+  token = store.state['token'],
+  method = 'fetch'
+) => {
+  type = type.toUpperCase()
+  url = baseUrl + url
 
-		if (dataStr !== '') {
-			dataStr = dataStr.substr(0, dataStr.lastIndexOf('&'));
-			url = url + '?' + dataStr;
-		}
-	}
+  if (type == 'GET') {
+    let dataStr = '' //数据拼接字符串
+    Object.keys(data).forEach(key => {
+      dataStr += key + '=' + data[key] + '&'
+    })
 
-	if (window.fetch && method == 'fetch') {
-		let requestConfig = {
-			// credentials: 'include',
-			method: type,
-			// headers: {
-			// 	'Accept': 'application/json',
-			// 	'Content-Type': 'application/json'
-			// },
-			// mode: "cors",
-			// cache: "force-cache"
-		}
+    if (dataStr !== '') {
+      dataStr = dataStr.substr(0, dataStr.lastIndexOf('&'))
+      url = url + '?' + dataStr
+    }
+  }
 
-		if (type == 'POST') {
-			Object.defineProperty(requestConfig, 'body', {
-				value: JSON.stringify(data)
-			})
-		}
-		
-		try {
-			const response = await fetch(url, requestConfig);
-			const responseJson = await response.json();
-			return responseJson
-		} catch (error) {
-			throw new Error(error)
-		}
-	} else {
-		return new Promise((resolve, reject) => {
-			let requestObj;
-			if (window.XMLHttpRequest) {
-				requestObj = new XMLHttpRequest();
-			} else {
-				requestObj = new ActiveXObject;
-			}
+  if (window.fetch && method == 'fetch') {
+    let requestConfig = {
+      // credentials: 'include',
+      method: type,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        TOKEN: token
+      }
+      // mode: "cors",
+      // cache: "force-cache"
+    }
 
-			let sendData = '';
-			if (type == 'POST') {
-				sendData = JSON.stringify(data);
-			}
+    if (type == 'POST') {
+      Object.defineProperty(requestConfig, 'body', {
+        value: JSON.stringify(data)
+      })
+      console.log(requestConfig)
+    }
 
-			requestObj.open(type, url, true);
-			requestObj.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-			requestObj.send(sendData);
-
-			requestObj.onreadystatechange = () => {
-				if (requestObj.readyState == 4) {
-					if (requestObj.status == 200) {
-						let obj = requestObj.response
-						if (typeof obj !== 'object') {
-							obj = JSON.parse(obj);
-						}
-						resolve(obj)
-					} else {
-						reject(requestObj)
-					}
-				}
-			}
-		})
-	}
+    try {
+      const response = await fetch(url, requestConfig)
+      const responseJson = await response.json()
+      return responseJson
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
 }
 ```
 
